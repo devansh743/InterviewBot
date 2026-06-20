@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-logo">Inter<span>view</span>Bot</div>
+    <div class="loading-bar">
+      <div class="loading-fill"></div>
+    </div>
+    <div class="loading-text">Initializing AI Interviewer...</div>
+  </div>
+
+  <div id="app">
+    <nav>
+      <div class="nav-logo">🤖 Inter<span>view</span>Bot <div class="nav-badge">AI-POWERED</div>
+      </div>
+      <div class="nav-right" id="nav-right">
+        <button class="settings-btn" onclick="showSettingsModal()" title="System Settings"
+          style="margin-right: 8px;">⚙️</button>
+        <button class="btn-outline" onclick="showPage('auth')">Login</button>
+        <button class="btn-sm" onclick="showPage('auth')">Get Started</button>
+      </div>
+    </nav>
+
+    <!-- AUTH PAGE -->
+    <div id="auth-page" class="page">
+      <div class="auth-card">
+        <div class="auth-title">🤖 InterviewBot</div>
+        <div class="auth-sub">Your AI-powered interview coach. Practice with real company-style interviews.</div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+          <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+        </div>
+        <div id="login-form">
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input class="form-input" type="email" id="login-email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" id="login-pass" placeholder="••••••••">
+          </div>
+          <button class="btn-full" onclick="doLogin()">Login to Dashboard →</button>
+        </div>
+        <div id="register-form" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Full name</label>
+            <input class="form-input" type="text" id="reg-name" placeholder="Ravi Sharma">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email address</label>
+            <input class="form-input" type="email" id="reg-email" placeholder="you@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" id="reg-pass" placeholder="Min 6 characters">
+          </div>
+          <button class="btn-full" onclick="doRegister()">Create Account →</button>
+        </div>
+        <div class="auth-features">
+          <div class="auth-feat">
+            <div class="auth-feat-icon" style="background:rgba(79,142,247,.15);color:var(--accent)">🎯</div>Real rounds
+          </div>
+          <div class="auth-feat">
+            <div class="auth-feat-icon" style="background:rgba(16,185,129,.15);color:var(--success)">📊</div>AI scoring
+          </div>
+          <div class="auth-feat">
+            <div class="auth-feat-icon" style="background:rgba(124,58,237,.15);color:#7C3AED">🏢</div>50+ companies
+          </div>
+          <div class="auth-feat">
+            <div class="auth-feat-icon" style="background:rgba(245,158,11,.15);color:var(--warn)">🚀</div>Guided prep
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dash-page" class="page">
+      <div class="dash-hero">
+        <div class="dash-hero-left">
+          <h1>Ready to ace your<br><span id="hero-name">interview</span>?</h1>
+          <p>Practice with a real AI interviewer. Get scored on each round, receive targeted feedback, and track your
+            improvement over time.</p>
+          <div class="dash-hero-btns">
+            <button class="btn-primary" onclick="showPage('setup')">🚀 Start Interview</button>
+            <button class="btn-secondary" onclick="showPage('setup')">📄 Upload Resume</button>
+          </div>
+        </div>
+        <div class="robot-visual">🤖</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card accent">
+          <div class="stat-label">Total Sessions</div>
+          <div class="stat-value" id="stat-sessions">0</div>
+          <div class="stat-sub">interviews completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Score</div>
+          <div class="stat-value" id="stat-avg">—</div>
+          <div class="stat-sub">out of 100</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Rounds Cleared</div>
+          <div class="stat-value" id="stat-rounds">0</div>
+          <div class="stat-sub">rounds passed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Best Score</div>
+          <div class="stat-value" id="stat-best">—</div>
+          <div class="stat-sub">personal record</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">Recent Sessions <span id="history-count"></span></div>
+        <div class="history-list" id="history-list">
+          <div style="color:var(--text3);font-size:14px;text-align:center;padding:2rem">No interviews yet. Start your
+            first session! 🎯</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PAGE -->
+    <div id="admin-page" class="page" style="overflow-y:auto;padding-bottom:3rem;background:linear-gradient(180deg, var(--bg), #0c1324);">
+      <div style="max-width:1200px;margin:0 auto;width:100%;padding:2rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.5px;text-transform:uppercase;">Admin Panel</div>
+            <h2 style="font-family:var(--font2);font-size:32px;margin-top:4px;">Usage & Activity Dashboard</h2>
+          </div>
+          <button class="btn-outline" onclick="showPage('dash')">← Back to Dashboard</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value" id="admin-total-users">0</div>
+            <div class="stat-sub">registered accounts</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Sessions</div>
+            <div class="stat-value" id="admin-total-sessions">0</div>
+            <div class="stat-sub">completed interviews</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Usage</div>
+            <div class="stat-value" id="admin-total-usage">0s</div>
+            <div class="stat-sub">combined interview time</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Score</div>
+            <div class="stat-value" id="admin-avg-score">0</div>
+            <div class="stat-sub">across all sessions</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:1rem;margin-top:1rem;">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;">
+            <div class="section-title">User Activity</div>
+            <div style="overflow:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="color:var(--text2);border-bottom:1px solid var(--border);">
+                    <th style="text-align:left;padding:8px;">Name</th>
+                    <th style="text-align:left;padding:8px;">Email</th>
+                    <th style="text-align:left;padding:8px;">Role</th>
+                    <th style="text-align:left;padding:8px;">Sessions</th>
+                    <th style="text-align:left;padding:8px;">Usage</th>
+                    <th style="text-align:left;padding:8px;">Avg. Score</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-user-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem;">
+            <div class="section-title">Session Log</div>
+            <div style="overflow:auto;max-height:520px;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="color:var(--text2);border-bottom:1px solid var(--border);">
+                    <th style="text-align:left;padding:8px;">User</th>
+                    <th style="text-align:left;padding:8px;">Email</th>
+                    <th style="text-align:left;padding:8px;">Company</th>
+                    <th style="text-align:left;padding:8px;">Role</th>
+                    <th style="text-align:left;padding:8px;">Score</th>
+                    <th style="text-align:left;padding:8px;">Time</th>
+                    <th style="text-align:left;padding:8px;">Date</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-session-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP PAGE -->
+    <div id="setup-page" class="page" style="overflow-y:auto;padding-bottom:3rem">
+      <div style="max-width:800px;margin:0 auto;width:100%;padding:2rem">
+        <button class="btn-outline" onclick="showPage('dash')" style="margin-bottom:1.5rem">← Back</button>
+
+        <div class="setup-steps">
+          <div class="step-item">
+            <div class="step-num active" id="s1">1</div>
+            <div class="step-label active" id="sl1">Company & Role</div>
+          </div>
+          <div class="step-line" id="line1"></div>
+          <div class="step-item">
+            <div class="step-num" id="s2">2</div>
+            <div class="step-label" id="sl2">Resume Upload</div>
+          </div>
+          <div class="step-line" id="line2"></div>
+          <div class="step-item">
+            <div class="step-num" id="s3">3</div>
+            <div class="step-label" id="sl3">Configure Rounds</div>
+          </div>
+          <div class="step-line" id="line3"></div>
+          <div class="step-item">
+            <div class="step-num" id="s4">4</div>
+            <div class="step-label" id="sl4">Start!</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Company -->
+        <div id="step1">
+          <div class="setup-card">
+            <div class="setup-card-title">Select Company (or Practice Mode)</div>
+            <div class="setup-card-sub">Choose the company you're applying to, or select Practice to get general
+              questions.</div>
+            <div class="company-grid" id="company-grid"></div>
+          </div>
+
+          <div class="setup-card">
+            <div class="setup-card-title">Job Role</div>
+            <div class="setup-card-sub">What position are you interviewing for?</div>
+            <div class="role-grid" id="role-grid"></div>
+          </div>
+
+          <div class="setup-card">
+            <div class="setup-card-title">Experience Level</div>
+            <div class="setup-card-sub">This helps calibrate question difficulty.</div>
+            <div class="exp-select" id="exp-select">
+              <div class="exp-chip" onclick="selectExp(this,'Fresher (0-1 yr)')">Fresher (0-1 yr)</div>
+              <div class="exp-chip" onclick="selectExp(this,'Junior (1-3 yrs)')">Junior (1-3 yrs)</div>
+              <div class="exp-chip" onclick="selectExp(this,'Mid-level (3-6 yrs)')">Mid-level (3-6 yrs)</div>
+              <div class="exp-chip" onclick="selectExp(this,'Senior (6+ yrs)')">Senior (6+ yrs)</div>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="goStep(2)">Next: Upload Resume →</button>
+        </div>
+
+        <!-- Step 2: Resume -->
+        <div id="step2" style="display:none">
+          <div class="setup-card">
+            <div class="setup-card-title">Upload Your Resume</div>
+            <div class="setup-card-sub">The AI will personalize questions based on your background. Supports PDF, DOCX,
+              or paste text below.</div>
+            <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+              <div class="upload-icon">📄</div>
+              <div class="upload-title">Drop your resume here</div>
+              <div class="upload-sub">PDF, DOCX up to 5MB · or paste text below</div>
+            </div>
+            <div id="resume-preview" style="display:none" class="resume-preview">
+              <span style="font-size:24px">✅</span>
+              <div>
+                <div style="font-size:14px;font-weight:500" id="resume-filename">resume.pdf</div>
+                <div style="font-size:12px;color:var(--text2)">Resume loaded successfully</div>
+              </div>
+            </div>
+            <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display:none"
+              onchange="handleFile(this)">
+            <div style="margin-top:1rem">
+              <div class="form-label">Or paste resume text / key skills:</div>
+              <textarea class="form-input" id="resume-text" rows="6"
+                placeholder="Paste your resume content, key skills, work experience... (optional but recommended)"
+                style="resize:vertical"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-secondary" onclick="goStep(1)">← Back</button>
+            <button class="btn-primary" onclick="goStep(3)">Next: Configure Rounds →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Rounds -->
+        <div id="step3" style="display:none">
+          <div class="setup-card">
+            <div class="setup-card-title">Configure Interview Rounds</div>
+            <div class="setup-card-sub">Toggle which rounds to include. Questions per round can be adjusted.</div>
+            <div class="rounds-config" id="rounds-config"></div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn-secondary" onclick="goStep(2)">← Back</button>
+            <button class="btn-primary" onclick="goStep(4)">Next: Camera & Mic Check →</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Camera & Audio Check -->
+        <div id="step4" style="display:none">
+          <div class="setup-card">
+            <div class="setup-card-title">Camera & Microphone Calibration</div>
+            <div class="setup-card-sub">Make sure your camera and mic are working correctly. We'll run a quick
+              speech-to-text and audio-level check.</div>
+
+            <div class="calibration-container">
+              <div class="calibration-preview-wrap"
+                style="position:relative;background:var(--surface2);border-radius:14px;overflow:hidden;aspect-ratio:16/9;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;min-height:220px;">
+                <video id="calib-video" autoplay playsinline muted
+                  style="width:100%;height:100%;object-fit:cover;display:none;transform:scaleX(-1);"></video>
+                <div id="calib-video-placeholder" style="text-align:center;color:var(--text3)">
+                  <span style="font-size:3rem;">📷</span>
+                  <p style="margin-top:10px;font-size:13px;">Camera feed offline</p>
+                </div>
+                <canvas id="calib-hud"
+                  style="position:absolute;inset:0;pointer-events:none;width:100%;height:100%;"></canvas>
+              </div>
+
+              <div class="calibration-controls"
+                style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                <div>
+                  <div class="form-group">
+                    <button class="btn-full" id="btn-request-perms" onclick="initCalibrationDevices()"
+                      style="margin-top:0;background:var(--accent);">
+                      🔑 Grant Camera & Mic Access
+                    </button>
+                  </div>
+                  <div class="form-group" style="margin-top:0.5rem;">
+                    <label class="form-label">Microphone Input Level</label>
+                    <div
+                      style="background:var(--surface3);height:12px;border-radius:6px;overflow:hidden;position:relative;margin-top:6px;">
+                      <div id="calib-audio-bar"
+                        style="width:0%;height:100%;background:linear-gradient(90deg, var(--success), var(--warn));transition:width 0.1s ease;">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-top:0.5rem;">
+                    <label class="form-label">Speech Recognition Test</label>
+                    <div style="font-size:11px;color:var(--text2);margin-bottom:6px;">Click the button below and say
+                      "Hello testing":</div>
+                    <button class="btn-sm btn-outline" id="btn-test-speech" onclick="testCalibSpeech()" disabled
+                      style="width:100%;">
+                      🎤 Start Speaking Test
+                    </button>
+                    <div id="calib-speech-result"
+                      style="margin-top:8px;padding:8px;background:var(--surface3);border-radius:6px;font-size:12px;color:var(--text3);min-height:36px;font-style:italic;">
+                      Results will appear here...
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px">
+            <button class="btn-secondary" onclick="goStep(3)">← Back</button>
+            <button class="btn-primary" id="btn-start-interview" onclick="startInterview()" style="flex:1;">🚀 Begin
+              Interview!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW PAGE -->
+    <div id="interview-page" class="page">
+      <div class="interview-header">
+        <div class="round-indicator" id="round-badge">Round 1</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text2)" id="q-counter">Q 0 / 0</div>
+        <div class="timer-badge" id="timer">00:00</div>
+        <button class="btn-outline" onclick="showEndModal()" style="font-size:12px;padding:6px 12px">End
+          Session</button>
+      </div>
+
+      <div class="interview-body">
+        <!-- Left Panel: Video Grid & Controls -->
+        <div class="video-panel">
+          <!-- Main AI Interviewer Panel (full area) -->
+          <div class="video-main">
+            <!-- Ambient glow background -->
+            <div
+              style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%, rgba(79,142,247,0.08) 0%, transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(124,58,237,0.06) 0%, transparent 60%);pointer-events:none;">
+            </div>
+
+            <!-- AI Avatar Center Stage -->
+            <div
+              style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:2;padding:2rem;">
+              <div style="position:relative;">
+                <div class="robot-avatar" id="robot-avatar"
+                  style="width:130px;height:130px;font-size:58px;box-shadow:0 0 60px rgba(79,142,247,.5);border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent),var(--accent2));">
+                  🤖
+                  <div class="robot-pulse"
+                    style="position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--accent);opacity:0;">
+                  </div>
+                </div>
+                <!-- Outer ring glow -->
+                <div
+                  style="position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(79,142,247,0.2);animation:float 3s ease-in-out infinite;">
+                </div>
+              </div>
+              <div>
+                <div id="ai-interviewer-name"
+                  style="font-weight:700;font-size:22px;text-align:center;font-family:var(--font2);">Alex Chen</div>
+                <div id="ai-interviewer-title"
+                  style="font-size:13px;color:var(--text2);text-align:center;margin-top:4px;">Senior Technical
+                  Interviewer</div>
+              </div>
+              <!-- Live voice wave bars below name -->
+              <div class="voice-wave-container"
+                style="height:50px;display:flex;align-items:flex-end;justify-content:center;gap:3px;opacity:0;pointer-events:none;transition:opacity 0.3s ease;">
+                <!-- Bars added dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- Interviewer badge top-left -->
+            <div class="video-badge">
+              <span
+                style="width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block;box-shadow:0 0 6px var(--accent);"></span>
+              INTERVIEWER · LIVE
+            </div>
+
+            <!-- Session live status top-right -->
+            <div class="hud-status"
+              style="border:1px solid rgba(79,142,247,0.3);color:var(--accent);background:rgba(79,142,247,0.1);">
+              🔴 SESSION ACTIVE
+            </div>
+          </div>
+
+          <!-- PIP: User Webcam (bottom-right corner of video panel) -->
+          <div class="video-pip" id="video-pip-container">
+            <video id="user-webcam" autoplay playsinline muted></video>
+            <canvas id="user-hud-canvas"></canvas>
+            <div class="pip-placeholder" id="webcam-offline-placeholder">
+              <span style="font-size:1.8rem;">📹</span>
+              <span>Camera Off</span>
+            </div>
+            <div class="pip-badge">
+              <span id="user-status-dot"
+                style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block;"></span>
+              YOU
+            </div>
+            <div class="hud-status-pip" id="hud-eye-status"
+              style="border:1px solid var(--success);color:var(--success);background:rgba(16,185,129,0.15);">👁 OK</div>
+          </div>
+
+          <!-- Video / Mic Control Panel -->
+          <div class="control-toolbar">
+            <button class="btn-circle" id="btn-toggle-mic" onclick="toggleMute()" title="Mute/Unmute Mic">🎤</button>
+            <button class="btn-circle" id="btn-toggle-video" onclick="toggleVideo()"
+              title="Turn Camera On/Off">📷</button>
+            <button class="btn-sm btn-outline" id="btn-toggle-voice-mode" onclick="toggleVoiceMode()"
+              style="display: flex; align-items: center; gap: 6px; height: 44px; border-radius: 22px; padding: 0 20px;">
+              <span style="font-size: 16px;">🎙️</span> Voice Mode: <strong id="voice-mode-status"
+                style="color: var(--danger)">OFF</strong>
+            </button>
+            <button class="btn-circle" onclick="speakInterviewerQuestion()" title="Repeat Question">🔊</button>
+          </div>
+        </div>
+
+        <!-- Right Panel: Sidebar with Chat Transcript & Rounds Info -->
+        <div class="chat-sidebar">
+          <!-- Tabs for sidebar -->
+          <div class="sidebar-tabs">
+            <button class="sidebar-tab active" id="tab-btn-chat" onclick="switchSidebarTab('chat')">💬 Live
+              Transcript</button>
+            <button class="sidebar-tab" id="tab-btn-rounds" onclick="switchSidebarTab('rounds')">📊 Rounds &
+              Tips</button>
+          </div>
+
+          <!-- Tab Content 1: Chat Transcript -->
+          <div class="sidebar-content active" id="sidebar-tab-chat">
+            <div class="chat-messages" id="chat-messages">
+              <!-- Chat messages here -->
+            </div>
+            <div class="chat-input-area"
+              style="padding: 1rem 1.2rem; border-top: 1px solid var(--border); background: var(--surface2);">
+              <div class="input-row" style="display: flex; gap: 10px; align-items: flex-end;">
+                <textarea class="chat-textarea" id="user-input"
+                  placeholder="Type your answer here or speak... (Shift+Enter for new line)"
+                  onkeydown="handleKey(event)" rows="2" style="background: var(--surface);"></textarea>
+                <button class="send-btn" id="send-btn" onclick="sendAnswer()" title="Send answer"
+                  style="height: 52px; width: 52px;">▶</button>
+              </div>
+              <div id="stt-preview"
+                style="font-size: 11px; color: var(--accent); margin-top: 6px; font-style: italic; display: none;">
+                Listening: <span id="stt-preview-text" style="color: var(--text2)"></span>
+              </div>
+              <div class="input-hint" style="margin-top: 8px;">Press Enter to send · Shift+Enter for new line</div>
+            </div>
+          </div>
+
+          <!-- Tab Content 2: Rounds & Tips -->
+          <div class="sidebar-content" id="sidebar-tab-rounds"
+            style="display: none; overflow-y: auto; padding: 1.5rem; flex-direction: column; gap: 1.5rem;">
+            <div>
+              <div class="tips-title" style="margin-bottom: 0.75rem;">Interview Rounds</div>
+              <div class="round-list" id="round-list-panel"></div>
+            </div>
+            <div class="tips-box">
+              <div class="tips-title">💡 Tips</div>
+              <div class="tip-item">⏱ Take time to think before answering</div>
+              <div class="tip-item">📖 Use STAR method for behavioral questions</div>
+              <div class="tip-item">🤔 Ask clarifying questions when needed</div>
+              <div class="tip-item">✍️ Structure your technical explanations</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS PAGE -->
+    <div id="results-page" class="page" style="overflow-y:auto">
+      <div style="max-width:900px;margin:0 auto;width:100%">
+        <div class="results-header">
+          <h1 id="results-title">Interview Complete! 🎉</h1>
+          <p id="results-sub">Here's your detailed performance breakdown</p>
+        </div>
+
+        <div class="score-circle-wrap">
+          <div class="score-circle">
+            <svg width="160" height="160" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="#1a2332" stroke-width="12" />
+              <circle id="score-arc" cx="80" cy="80" r="68" fill="none" stroke="url(#grad)" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="427" stroke-dashoffset="427" />
+              <defs>
+                <linearGradient id="grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#4F8EF7" />
+                  <stop offset="100%" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="score-circle-text">
+              <div class="score-number" id="final-score">0</div>
+              <div class="score-label">/ 100</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-section">
+            <div class="result-section-title">📊 Round-wise Scores</div>
+            <div id="round-scores"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title">⚡ Key Strengths</div>
+            <div class="skills-grid" id="strengths-list"></div>
+            <div class="result-section-title" style="margin-top:1rem">📉 Areas to Improve</div>
+            <div class="skills-grid" id="weaknesses-list"></div>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-section">
+            <div class="result-section-title">💬 AI Feedback</div>
+            <div id="ai-feedback-list"></div>
+          </div>
+          <div class="result-section">
+            <div class="result-section-title">🛠 Improvement Roadmap</div>
+            <div class="improvement-list" id="improvement-list"></div>
+          </div>
+        </div>
+
+        <div class="action-btns">
+          <button class="btn-primary" onclick="showPage('setup')">🔄 Practice Again</button>
+          <button class="btn-secondary" onclick="showPage('dash')">📊 View Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- END MODAL -->
+  <div class="modal-overlay" id="end-modal">
+    <div class="modal">
+      <div class="modal-title">End Interview Session?</div>
+      <div class="modal-sub">Your progress will be saved and you'll get a partial score based on completed rounds. Are
+        you sure you want to end now?</div>
+      <div class="modal-btns">
+        <button class="btn-outline" onclick="hideEndModal()">Continue Interview</button>
+        <button class="btn-danger" onclick="endInterview()">End & Get Results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal" style="width: 500px; max-width: 95vw;">
+      <div class="modal-title">⚙️ API & System Settings</div>
+      <div class="modal-sub">Configure your API keys and interview preferences. All keys are saved locally.</div>
+
+      <div id="backend-status-banner"
+        style="margin-bottom:1rem; padding:10px 14px; border-radius:10px; font-size:12px; display:flex; align-items:center; gap:8px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); color:var(--warn);">
+        <div>
+          <strong>Backend Status: Checking...</strong>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">AI Service Provider</label>
+        <select class="form-input" id="settings-provider" onchange="onProviderChange()">
+          <option value="gemini">Gemini API (Recommended - CORS Friendly)</option>
+          <option value="openai">OpenAI API (Direct Endpoint)</option>
+          <option value="anthropic">Anthropic Claude API (Direct/Proxy)</option>
+          <option value="mock">Practice Mode / Mock Responses (No Key Needed)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="apikey-group">
+        <label class="form-label">API Key</label>
+        <input class="form-input" type="password" id="settings-apikey" placeholder="Enter your API key here">
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">
+          Saved securely in your browser's local storage and sent directly to the LLM provider.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Model Name</label>
+        <select class="form-input" id="settings-model">
+          <!-- Dyn pop -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">AI Interviewer Voice (TTS)</label>
+        <select class="form-input" id="settings-voice">
+          <option value="">Default System Voice</option>
+        </select>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;">
+        <button class="btn-outline" id="btn-test-conn" onclick="testAPIConnection()"
+          style="font-size:12px;padding:6px 12px;">Test Connection</button>
+        <div id="test-conn-status" style="font-size:12px;font-weight:500;"></div>
+      </div>
+
+      <div class="modal-btns" style="margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1rem;">
+        <button class="btn-outline" onclick="hideSettingsModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveSettings()">Save & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+</body>
+
+</html>
